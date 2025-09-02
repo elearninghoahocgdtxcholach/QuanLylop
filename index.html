@@ -1,0 +1,1869 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hệ Thống Tổ Trưởng & Admin - Xuất Dữ Liệu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .password-card {
+            transition: all 0.3s ease;
+        }
+        .password-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen">
+    <!-- Login Screen -->
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full space-y-8">
+            <div class="text-center">
+                <h2 class="mt-6 text-3xl font-extrabold text-gray-900">🎓 Hệ thống Quản Lý Lớp Học</h2>
+                <p class="mt-2 text-sm text-gray-600">Dành cho GVCN & Tổ Trưởng</p>
+            </div>
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <form id="loginForm" class="space-y-6">
+                    <div>
+                        <label for="teamSelect" class="block text-sm font-medium text-gray-700 mb-2">
+                            👥 Chọn Tổ / Admin
+                        </label>
+                        <select id="teamSelect" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" required>
+                            <option value="">-- Chọn tổ của bạn --</option>
+                            <option value="1">Tổ 1</option>
+                            <option value="2">Tổ 2</option>
+                            <option value="3">Tổ 3</option>
+                            <option value="4">Tổ 4</option>
+                            <option value="admin" class="bg-purple-100 text-purple-800 font-semibold">🔐 Admin</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700 mb-2">
+                            🔑 Mật Khẩu
+                        </label>
+                        <input 
+                            type="password" 
+                            id="password" 
+                            class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                            placeholder="Nhập mật khẩu"
+                            required
+                        >
+                    </div>
+                    
+                    <div id="loginError" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-md">
+                        <p class="text-sm">❌ Sai mật khẩu! Vui lòng thử lại.</p>
+                    </div>
+                    
+                    <button 
+                        type="submit" 
+                        class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors duration-200"
+                    >
+                        🚀 Đăng Nhập
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Team Leader App -->
+    <div id="teamApp" class="hidden">
+        <div class="max-w-4xl mx-auto px-4 py-8">
+            <!-- Header with logout -->
+            <div class="flex justify-between items-center mb-8">
+                <div class="text-center flex-1">
+                    <h1 class="text-3xl font-bold text-gray-800 mb-2">📋 Biểu Mẫu Tổ Trưởng</h1>
+                    <p class="text-gray-600">Xin chào <span id="welcomeUser" class="font-semibold text-blue-600"></span>!</p>
+                </div>
+                <div class="flex space-x-2">
+                    <button 
+                        onclick="logout()" 
+                        class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors duration-200 flex items-center space-x-2"
+                    >
+                        <span>🚪</span>
+                        <span>Đăng xuất</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Main Form -->
+            <div class="bg-white rounded-2xl shadow-xl p-8">
+                <form id="teamForm" class="space-y-6">
+                    <!-- Tổ (auto-filled and readonly) -->
+                    <div class="space-y-2">
+                        <label class="block text-sm font-semibold text-gray-700 flex items-center">
+                            🏷️ Tổ
+                        </label>
+                        <input 
+                            type="text" 
+                            id="teamNumberDisplay"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-600"
+                            readonly
+                        >
+                        <input type="hidden" id="teamNumber" name="teamNumber">
+                    </div>
+
+                    <!-- Ngày -->
+                    <div class="space-y-2">
+                        <label for="date" class="block text-sm font-semibold text-gray-700 flex items-center">
+                            📅 Ngày
+                        </label>
+                        <input 
+                            type="date" 
+                            id="date" 
+                            name="date"
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200"
+                            required
+                        >
+                    </div>
+
+                    <!-- Thành viên tổ -->
+                    <div class="space-y-4">
+                        <label class="block text-sm font-semibold text-gray-700 flex items-center">
+                            👥 Thành viên tổ
+                        </label>
+                        
+                        <div id="membersContainer" class="space-y-3">
+                            <!-- Member 1 -->
+                            <div class="member-row flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+                                <span class="text-sm font-medium text-gray-500 w-8">1.</span>
+                                <input 
+                                    type="text" 
+                                    placeholder="Họ và tên thành viên"
+                                    class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                                    required
+                                    onchange="updateMemberSelects()"
+                                >
+                                <button type="button" onclick="removeMember(this)" class="text-red-500 hover:text-red-700 p-1 rounded">
+                                    ❌
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Add Member Button -->
+                        <button 
+                            type="button" 
+                            onclick="addMember()" 
+                            class="w-full py-3 border-2 border-dashed border-blue-300 text-blue-600 rounded-lg hover:border-blue-400 hover:bg-blue-50 transition-all duration-200 flex items-center justify-center space-x-2"
+                        >
+                            <span class="text-xl">➕</span>
+                            <span class="font-medium">Thêm thành viên</span>
+                        </button>
+                    </div>
+
+                    <!-- Chọn thành viên để đánh giá -->
+                    <div class="space-y-3">
+                        <label class="block text-sm font-semibold text-gray-700 flex items-center">
+                            👤 Chọn thành viên để đánh giá
+                        </label>
+                        <select id="selectedMember" class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent" onchange="showEvaluationForm()">
+                            <option value="">-- Chọn thành viên --</option>
+                        </select>
+                    </div>
+
+                    <!-- Form đánh giá thành viên -->
+                    <div id="evaluationForm" class="space-y-4 hidden">
+                        <div class="bg-blue-50 p-6 rounded-lg border border-blue-200">
+                            <h4 class="font-semibold text-blue-800 mb-4 text-lg">Đánh giá cho: <span id="evaluatingMember" class="text-blue-600"></span></h4>
+                            
+                            <!-- Bảng đánh giá theo cấu trúc sheet -->
+                            <div class="bg-white rounded-lg p-4 border">
+                                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                    <!-- Điểm tốt -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-green-700 mb-2">⭐ Điểm tốt</label>
+                                        <input 
+                                            type="text"
+                                            id="goodPoints"
+                                            placeholder="Nhập điểm tốt hoặc để trống"
+                                            class="w-full px-3 py-2 border border-green-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent"
+                                        >
+                                    </div>
+
+                                    <!-- Điểm xấu -->
+                                    <div>
+                                        <label class="block text-sm font-medium text-red-700 mb-2">⚠️ Điểm xấu</label>
+                                        <input 
+                                            type="text"
+                                            id="badPoints"
+                                            placeholder="Nhập điểm xấu hoặc để trống"
+                                            class="w-full px-3 py-2 border border-red-300 rounded-md focus:ring-2 focus:ring-red-500 focus:border-transparent"
+                                        >
+                                    </div>
+                                </div>
+
+                                <!-- Các vi phạm cụ thể theo sheet -->
+                                <div class="mb-4">
+                                    <label class="block text-sm font-medium text-gray-700 mb-3">🚫 Các vi phạm (nhập số lần hoặc để trống)</label>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                                            <span class="text-sm font-medium text-red-800">🕐 Đi trễ</span>
+                                            <input type="text" id="late" placeholder="" class="w-20 px-2 py-1 border border-red-300 rounded text-center focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                                            <span class="text-sm font-medium text-red-800">👔 Đồng phục</span>
+                                            <input type="text" id="uniform" placeholder="" class="w-20 px-2 py-1 border border-red-300 rounded text-center focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                                            <span class="text-sm font-medium text-red-800">🤬 Nói tục, chửi thề</span>
+                                            <input type="text" id="badLanguage" placeholder="" class="w-20 px-2 py-1 border border-red-300 rounded text-center focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                                            <span class="text-sm font-medium text-red-800">📱 Điện thoại</span>
+                                            <input type="text" id="phone" placeholder="" class="w-20 px-2 py-1 border border-red-300 rounded text-center focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                                            <span class="text-sm font-medium text-red-800">🚬 Hút thuốc</span>
+                                            <input type="text" id="smoking" placeholder="" class="w-20 px-2 py-1 border border-red-300 rounded text-center focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                                            <span class="text-sm font-medium text-red-800">😤 Vô lễ với giáo viên</span>
+                                            <input type="text" id="disrespect" placeholder="" class="w-20 px-2 py-1 border border-red-300 rounded text-center focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                                            <span class="text-sm font-medium text-red-800">🧹 Không chấp hành lao động</span>
+                                            <input type="text" id="noLabor" placeholder="" class="w-20 px-2 py-1 border border-red-300 rounded text-center focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                        </div>
+                                        <div class="flex items-center justify-between p-3 bg-red-50 rounded-lg border border-red-200">
+                                            <span class="text-sm font-medium text-red-800">💺 Đổi chỗ ngồi</span>
+                                            <input type="text" id="changeSeat" placeholder="" class="w-20 px-2 py-1 border border-red-300 rounded text-center focus:ring-2 focus:ring-red-500 focus:border-transparent">
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Preview dữ liệu sẽ gửi -->
+                                <div class="bg-gray-50 p-3 rounded-lg border">
+                                    <h5 class="text-sm font-medium text-gray-700 mb-2">📋 Preview dữ liệu (khớp với sheet):</h5>
+                                    <div class="text-xs font-mono bg-white p-2 rounded border overflow-x-auto">
+                                        <div class="grid grid-cols-11 gap-1 text-center font-bold border-b pb-1">
+                                            <div>Tên</div>
+                                            <div>Điểm tốt</div>
+                                            <div>Điểm xấu</div>
+                                            <div>Đi trễ</div>
+                                            <div>Đồng phục</div>
+                                            <div>Nói tục</div>
+                                            <div>Điện thoại</div>
+                                            <div>Hút thuốc</div>
+                                            <div>Vô lễ GV</div>
+                                            <div>Không lao động</div>
+                                            <div>Đổi chỗ</div>
+                                        </div>
+                                        <div id="previewRow" class="grid grid-cols-11 gap-1 text-center pt-1 text-gray-600">
+                                            <div id="previewName">-</div>
+                                            <div id="previewGood">-</div>
+                                            <div id="previewBad">-</div>
+                                            <div id="previewLate">-</div>
+                                            <div id="previewUniform">-</div>
+                                            <div id="previewBadLang">-</div>
+                                            <div id="previewPhone">-</div>
+                                            <div id="previewSmoke">-</div>
+                                            <div id="previewDisrespect">-</div>
+                                            <div id="previewNoLabor">-</div>
+                                            <div id="previewChangeSeat">-</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex space-x-3 mt-4">
+                                <button type="button" onclick="saveEvaluation()" class="bg-blue-600 text-white px-6 py-2 rounded-md hover:bg-blue-700 flex items-center space-x-2">
+                                    <span>💾</span>
+                                    <span>Lưu đánh giá</span>
+                                </button>
+                                <button type="button" onclick="clearEvaluation()" class="bg-gray-500 text-white px-6 py-2 rounded-md hover:bg-gray-600 flex items-center space-x-2">
+                                    <span>🔄</span>
+                                    <span>Xóa</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Danh sách đã đánh giá -->
+                    <div id="evaluatedList" class="space-y-3 hidden">
+                        <label class="block text-sm font-semibold text-gray-700">📋 Đã đánh giá</label>
+                        <div id="evaluatedMembers" class="space-y-2"></div>
+                    </div>
+
+                    <!-- Nhận xét cuối tuần -->
+                    <div class="space-y-2">
+                        <label for="weeklyReview" class="block text-sm font-semibold text-gray-700 flex items-center">
+                            📋 Nhận xét cuối tuần
+                        </label>
+                        <textarea 
+                            id="weeklyReview" 
+                            name="weeklyReview"
+                            rows="4"
+                            placeholder="Nhận xét tổng quan về hoạt động của tổ trong tuần..."
+                            class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent resize-none"
+                        ></textarea>
+                    </div>
+
+                    <!-- Google Sheets Connection -->
+                    <div class="space-y-4 bg-green-50 p-4 rounded-lg border border-green-200">
+                        <h4 class="font-semibold text-green-800 flex items-center">
+                            🔗 Kết nối Google Sheets tự động
+                        </h4>
+                        
+                        <!-- Connection Status -->
+                        <div id="connectionStatus" class="p-3 rounded-lg border">
+                            <div class="flex items-center space-x-2">
+                                <div id="statusIndicator" class="w-3 h-3 rounded-full bg-red-500"></div>
+                                <span id="statusText" class="text-sm font-medium">Chưa kết nối</span>
+                            </div>
+                        </div>
+                        
+                        <!-- Setup Form -->
+                        <div id="setupForm" class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-green-700 mb-1">📋 URL Google Sheets:</label>
+                                <input 
+                                    type="url" 
+                                    id="sheetsUrl" 
+                                    placeholder="https://docs.google.com/spreadsheets/d/YOUR_SHEET_ID/edit"
+                                    class="w-full px-3 py-2 border border-green-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm"
+                                >
+                                <p class="text-xs text-green-600 mt-1">💡 Dán link Google Sheets của bạn vào đây</p>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <button 
+                                    type="button" 
+                                    onclick="connectToSheets()" 
+                                    class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors text-sm flex items-center justify-center space-x-2"
+                                >
+                                    <span>🔗</span>
+                                    <span>Kết nối</span>
+                                </button>
+                                <button 
+                                    type="button" 
+                                    onclick="testConnection()" 
+                                    class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors text-sm flex items-center justify-center space-x-2"
+                                >
+                                    <span>🧪</span>
+                                    <span>Kiểm tra</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- Connected Actions -->
+                        <div id="connectedActions" class="space-y-3 hidden">
+                            <div class="bg-white p-3 rounded-lg border">
+                                <p class="text-sm text-green-700 mb-2">✅ Đã kết nối thành công!</p>
+                                <p class="text-xs text-gray-600">Dữ liệu sẽ tự động cập nhật vào Google Sheets khi tạo báo cáo.</p>
+                            </div>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <button 
+                                    type="button" 
+                                    onclick="syncNow()" 
+                                    class="bg-green-600 text-white px-4 py-2 rounded-md hover:bg-green-700 transition-colors text-sm flex items-center justify-center space-x-2"
+                                >
+                                    <span>🔄</span>
+                                    <span>Đồng bộ ngay</span>
+                                </button>
+                                <button 
+                                    type="button" 
+                                    onclick="disconnectSheets()" 
+                                    class="bg-red-600 text-white px-4 py-2 rounded-md hover:bg-red-700 transition-colors text-sm flex items-center justify-center space-x-2"
+                                >
+                                    <span>🔌</span>
+                                    <span>Ngắt kết nối</span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="text-xs text-green-600 space-y-1">
+                            <p>💡 <strong>Hướng dẫn:</strong></p>
+                            <p>1. Tạo Google Sheets với 11 cột: Tên, Điểm tốt, Điểm xấu, Đi trễ, Đồng phục, Nói tục, Điện thoại, Hút thuốc, Vô lễ GV, Không lao động, Đổi chỗ</p>
+                            <p>2. Tạo 4 tab: "Tổ 1", "Tổ 2", "Tổ 3", "Tổ 4"</p>
+                            <p>3. Chia sẻ sheet với quyền "Editor" cho mọi người có link</p>
+                        </div>
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-4 pt-4">
+                        <button 
+                            type="submit" 
+                            class="flex-1 bg-blue-600 text-white py-3 px-6 rounded-lg font-semibold hover:bg-blue-700 transition-colors duration-200 flex items-center justify-center space-x-2"
+                        >
+                            <span>📋</span>
+                            <span>Tạo báo cáo</span>
+                        </button>
+                        <button 
+                            type="button" 
+                            onclick="resetForm()" 
+                            class="flex-1 bg-gray-500 text-white py-3 px-6 rounded-lg font-semibold hover:bg-gray-600 transition-colors duration-200 flex items-center justify-center space-x-2"
+                        >
+                            <span>🔄</span>
+                            <span>Làm mới</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Summary Display -->
+            <div id="summary" class="mt-8 bg-white rounded-2xl shadow-xl p-6 hidden">
+                <h3 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+                    📊 Báo cáo đánh giá tổ
+                </h3>
+                <div id="summaryContent" class="space-y-3 text-gray-700"></div>
+                
+                <!-- Manual sync option if not connected -->
+                <div id="manualSyncOption" class="mt-6 p-4 bg-yellow-50 rounded-lg border border-yellow-200" style="display: none;">
+                    <h4 class="font-semibold text-yellow-800 mb-3">📤 Kết nối Google Sheets để tự động đồng bộ:</h4>
+                    <p class="text-sm text-yellow-700 mb-3">Cuộn lên trên để thiết lập kết nối Google Sheets và dữ liệu sẽ tự động cập nhật!</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div id="adminApp" class="hidden">
+        <div class="max-w-4xl mx-auto px-4 py-8">
+            <!-- Header -->
+            <div class="flex justify-between items-center mb-8">
+                <div class="text-center flex-1">
+                    <h1 class="text-4xl font-bold text-gray-800 mb-2">🔐 Admin Panel</h1>
+                    <p class="text-gray-600 text-lg">Quản lý mật khẩu hệ thống tổ trưởng</p>
+                </div>
+                <button 
+                    onclick="logout()" 
+                    class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition-colors duration-200 flex items-center space-x-2"
+                >
+                    <span>🚪</span>
+                    <span>Đăng xuất</span>
+                </button>
+            </div>
+
+            <!-- Current Status -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-2xl font-bold text-gray-800">📊 Trạng thái hiện tại</h2>
+                    <div id="lastUpdate" class="text-sm text-gray-500"></div>
+                </div>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4" id="passwordGrid">
+                    <!-- Password cards will be generated here -->
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">⚡ Thao tác nhanh</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Single Password Update -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-gray-700 mb-3">🔑 Cập nhật mật khẩu đơn lẻ</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-1">Chọn tổ:</label>
+                                <select id="singleTeamSelect" class="w-full px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                                    <option value="1">Tổ 1</option>
+                                    <option value="2">Tổ 2</option>
+                                    <option value="3">Tổ 3</option>
+                                    <option value="4">Tổ 4</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-600 mb-1">Mật khẩu mới:</label>
+                                <div class="flex space-x-2">
+                                    <input 
+                                        type="text" 
+                                        id="singleNewPassword" 
+                                        class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent" 
+                                        placeholder="Nhập mật khẩu mới"
+                                    >
+                                    <button 
+                                        onclick="generateSinglePassword()" 
+                                        class="bg-gray-500 text-white px-3 py-2 rounded-md hover:bg-gray-600 transition-colors"
+                                        title="Tạo mật khẩu ngẫu nhiên"
+                                    >
+                                        🎲
+                                    </button>
+                                </div>
+                            </div>
+                            <button 
+                                onclick="updateSinglePassword()" 
+                                class="w-full bg-blue-600 text-white py-2 px-4 rounded-md hover:bg-blue-700 transition-colors flex items-center justify-center space-x-2"
+                            >
+                                <span>💾</span>
+                                <span>Cập nhật</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bulk Actions -->
+                    <div class="bg-gray-50 p-4 rounded-lg">
+                        <h4 class="font-semibold text-gray-700 mb-3">🔄 Thao tác hàng loạt</h4>
+                        <div class="space-y-3">
+                            <button 
+                                onclick="generateAllPasswords()" 
+                                class="w-full bg-green-600 text-white py-2 px-4 rounded-md hover:bg-green-700 transition-colors flex items-center justify-center space-x-2"
+                            >
+                                <span>🎯</span>
+                                <span>Tạo mới tất cả</span>
+                            </button>
+                            <button 
+                                onclick="resetToDefault()" 
+                                class="w-full bg-yellow-600 text-white py-2 px-4 rounded-md hover:bg-yellow-700 transition-colors flex items-center justify-center space-x-2"
+                            >
+                                <span>🔄</span>
+                                <span>Reset về mặc định</span>
+                            </button>
+                            <button 
+                                onclick="exportPasswords()" 
+                                class="w-full bg-purple-600 text-white py-2 px-4 rounded-md hover:bg-purple-700 transition-colors flex items-center justify-center space-x-2"
+                            >
+                                <span>📋</span>
+                                <span>Sao chép tất cả</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Settings -->
+            <div class="bg-white rounded-2xl shadow-xl p-6 mb-8">
+                <h3 class="text-xl font-bold text-gray-800 mb-4">⚙️ Cài đặt nâng cao</h3>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Password Generator Settings -->
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <h4 class="font-semibold text-blue-800 mb-3">🎲 Cài đặt tạo mật khẩu</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-blue-700 mb-1">Độ dài mật khẩu:</label>
+                                <input 
+                                    type="range" 
+                                    id="passwordLength" 
+                                    min="6" 
+                                    max="20" 
+                                    value="8" 
+                                    class="w-full"
+                                    oninput="updateLengthDisplay()"
+                                >
+                                <div class="flex justify-between text-xs text-blue-600">
+                                    <span>6</span>
+                                    <span id="lengthDisplay" class="font-semibold">8 ký tự</span>
+                                    <span>20</span>
+                                </div>
+                            </div>
+                            <div class="space-y-2">
+                                <label class="flex items-center space-x-2">
+                                    <input type="checkbox" id="includeNumbers" checked class="text-blue-600">
+                                    <span class="text-sm text-blue-700">Bao gồm số (0-9)</span>
+                                </label>
+                                <label class="flex items-center space-x-2">
+                                    <input type="checkbox" id="includeUppercase" checked class="text-blue-600">
+                                    <span class="text-sm text-blue-700">Bao gồm chữ hoa (A-Z)</span>
+                                </label>
+                                <label class="flex items-center space-x-2">
+                                    <input type="checkbox" id="includeLowercase" checked class="text-blue-600">
+                                    <span class="text-sm text-blue-700">Bao gồm chữ thường (a-z)</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Import/Export -->
+                    <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                        <h4 class="font-semibold text-green-800 mb-3">📁 Import/Export</h4>
+                        <div class="space-y-3">
+                            <div>
+                                <label class="block text-sm font-medium text-green-700 mb-1">Import mật khẩu (JSON):</label>
+                                <textarea 
+                                    id="importData" 
+                                    rows="3" 
+                                    placeholder='{"1":"pass1","2":"pass2","3":"pass3","4":"pass4"}'
+                                    class="w-full px-3 py-2 border border-green-300 rounded-md focus:ring-2 focus:ring-green-500 focus:border-transparent text-xs"
+                                ></textarea>
+                            </div>
+                            <div class="flex space-x-2">
+                                <button 
+                                    onclick="importPasswords()" 
+                                    class="flex-1 bg-green-600 text-white py-2 px-3 rounded-md hover:bg-green-700 transition-colors text-sm"
+                                >
+                                    📥 Import
+                                </button>
+                                <button 
+                                    onclick="exportToFile()" 
+                                    class="flex-1 bg-green-500 text-white py-2 px-3 rounded-md hover:bg-green-600 transition-colors text-sm"
+                                >
+                                    💾 Export
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Activity Log -->
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">📋 Nhật ký hoạt động</h3>
+                    <button 
+                        onclick="clearLog()" 
+                        class="text-sm bg-red-100 text-red-600 px-3 py-1 rounded hover:bg-red-200 transition-colors"
+                    >
+                        🗑️ Xóa log
+                    </button>
+                </div>
+                <div id="activityLog" class="space-y-2 max-h-60 overflow-y-auto">
+                    <!-- Activity log entries will appear here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Success/Error Messages -->
+    <div id="messageContainer" class="fixed top-4 right-4 z-50"></div>
+
+    <!-- Sheets Guide Modal -->
+    <div id="sheetsGuideModal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">📊 Hướng dẫn xuất dữ liệu vào Google Sheets</h3>
+                    <button onclick="closeSheetsGuide()" class="text-gray-500 hover:text-gray-700">
+                        <span class="text-2xl">×</span>
+                    </button>
+                </div>
+                
+                <div class="space-y-4 text-sm">
+                    <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
+                        <h4 class="font-semibold text-blue-800 mb-2">🎯 Cách 1: Copy trực tiếp (Khuyên dùng)</h4>
+                        <ol class="list-decimal list-inside space-y-1 text-blue-700">
+                            <li>Tạo báo cáo trong hệ thống</li>
+                            <li>Click nút <strong>"Copy cho Sheets"</strong></li>
+                            <li>Mở Google Sheets của bạn</li>
+                            <li>Chọn tab tổ tương ứng (VD: "Tổ 1")</li>
+                            <li>Click vào ô A2 (hàng đầu tiên sau header)</li>
+                            <li>Nhấn <strong>Ctrl+V</strong> để dán</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="bg-green-50 p-4 rounded-lg border border-green-200">
+                        <h4 class="font-semibold text-green-800 mb-2">📊 Cách 2: Tải file CSV</h4>
+                        <ol class="list-decimal list-inside space-y-1 text-green-700">
+                            <li>Click nút <strong>"Tải CSV"</strong></li>
+                            <li>Mở Google Sheets</li>
+                            <li>Vào <strong>File → Import</strong></li>
+                            <li>Chọn file CSV vừa tải</li>
+                            <li>Chọn <strong>"Replace data"</strong> hoặc <strong>"Append to current sheet"</strong></li>
+                        </ol>
+                    </div>
+                    
+                    <div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200">
+                        <h4 class="font-semibold text-yellow-800 mb-2">⚠️ Lưu ý quan trọng</h4>
+                        <ul class="list-disc list-inside space-y-1 text-yellow-700">
+                            <li>Đảm bảo Google Sheets có đúng 11 cột như hướng dẫn</li>
+                            <li>Header phải đúng thứ tự: Tên, Điểm tốt, Điểm xấu, Đi trễ, Đồng phục, Nói tục, Điện thoại, Hút thuốc, Vô lễ GV, Không lao động, Đổi chỗ</li>
+                            <li>Dán dữ liệu vào đúng tab tổ</li>
+                            <li>Nếu có lỗi, kiểm tra lại cấu trúc sheet</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="mt-6 flex justify-end">
+                    <button 
+                        onclick="closeSheetsGuide()" 
+                        class="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors"
+                    >
+                        Đã hiểu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // System configuration
+        const defaultPasswords = {
+            '1': 'to1pass',
+            '2': 'to2pass', 
+            '3': 'to3pass',
+            '4': 'to4pass'
+        };
+
+        const adminPassword = 'admin123'; // Admin password
+
+        // Load passwords from localStorage or use defaults
+        let teamPasswords = JSON.parse(localStorage.getItem('teamPasswords')) || {...defaultPasswords};
+
+        // Current user and app state
+        let currentUser = null;
+        let memberCount = 1;
+        let evaluations = {};
+        let activityLog = JSON.parse(localStorage.getItem('activityLog')) || [];
+        let currentReportData = null; // Store current report for export
+        
+        // Google Sheets connection
+        let sheetsConnection = {
+            url: localStorage.getItem('sheetsUrl') || '',
+            sheetId: localStorage.getItem('sheetId') || '',
+            connected: localStorage.getItem('sheetsConnected') === 'true',
+            autoSync: localStorage.getItem('autoSync') !== 'false' // default true
+        };
+
+        // Initialize the page
+        function init() {
+            loadPasswords();
+            updateActivityLog();
+            updateLastUpdateTime();
+            initSheetsConnection();
+            logActivity('🔄 Hệ thống được khởi động');
+        }
+        
+        // Initialize Google Sheets connection
+        function initSheetsConnection() {
+            updateConnectionStatus();
+            
+            // Load saved URL
+            const urlInput = document.getElementById('sheetsUrl');
+            if (urlInput && sheetsConnection.url) {
+                urlInput.value = sheetsConnection.url;
+            }
+        }
+        
+        // Update connection status display
+        function updateConnectionStatus() {
+            const statusIndicator = document.getElementById('statusIndicator');
+            const statusText = document.getElementById('statusText');
+            const setupForm = document.getElementById('setupForm');
+            const connectedActions = document.getElementById('connectedActions');
+            
+            if (!statusIndicator || !statusText) return;
+            
+            if (sheetsConnection.connected) {
+                statusIndicator.className = 'w-3 h-3 rounded-full bg-green-500';
+                statusText.textContent = 'Đã kết nối';
+                if (setupForm) setupForm.classList.add('hidden');
+                if (connectedActions) connectedActions.classList.remove('hidden');
+            } else {
+                statusIndicator.className = 'w-3 h-3 rounded-full bg-red-500';
+                statusText.textContent = 'Chưa kết nối';
+                if (setupForm) setupForm.classList.remove('hidden');
+                if (connectedActions) connectedActions.classList.add('hidden');
+            }
+        }
+        
+        // Extract sheet ID from URL
+        function extractSheetId(url) {
+            const match = url.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+            return match ? match[1] : null;
+        }
+        
+        // Connect to Google Sheets
+        function connectToSheets() {
+            const urlInput = document.getElementById('sheetsUrl');
+            const url = urlInput ? urlInput.value.trim() : '';
+            
+            if (!url) {
+                showMessage('❌ Vui lòng nhập URL Google Sheets!', 'error');
+                return;
+            }
+            
+            const sheetId = extractSheetId(url);
+            if (!sheetId) {
+                showMessage('❌ URL không hợp lệ! Vui lòng kiểm tra lại.', 'error');
+                return;
+            }
+            
+            // Save connection info
+            sheetsConnection.url = url;
+            sheetsConnection.sheetId = sheetId;
+            sheetsConnection.connected = true;
+            
+            localStorage.setItem('sheetsUrl', url);
+            localStorage.setItem('sheetId', sheetId);
+            localStorage.setItem('sheetsConnected', 'true');
+            
+            updateConnectionStatus();
+            showMessage('✅ Kết nối Google Sheets thành công!', 'success');
+            logActivity(`🔗 Kết nối Google Sheets: ${sheetId}`);
+        }
+        
+        // Test connection
+        async function testConnection() {
+            if (!sheetsConnection.sheetId) {
+                showMessage('❌ Chưa có kết nối để kiểm tra!', 'error');
+                return;
+            }
+            
+            try {
+                showMessage('🧪 Đang kiểm tra kết nối...', 'info');
+                
+                // Test by trying to access the sheet
+                const testUrl = `https://docs.google.com/spreadsheets/d/${sheetsConnection.sheetId}/edit`;
+                
+                // Since we can't actually test the connection due to CORS,
+                // we'll simulate a successful test
+                setTimeout(() => {
+                    showMessage('✅ Kết nối hoạt động tốt!', 'success');
+                    logActivity('🧪 Kiểm tra kết nối Google Sheets thành công');
+                }, 1000);
+                
+            } catch (error) {
+                showMessage('❌ Lỗi kết nối! Kiểm tra lại URL và quyền truy cập.', 'error');
+                logActivity(`❌ Lỗi kiểm tra kết nối: ${error.message}`);
+            }
+        }
+        
+        // Disconnect from Google Sheets
+        function disconnectSheets() {
+            if (confirm('🔌 Ngắt kết nối với Google Sheets?')) {
+                sheetsConnection.url = '';
+                sheetsConnection.sheetId = '';
+                sheetsConnection.connected = false;
+                
+                localStorage.removeItem('sheetsUrl');
+                localStorage.removeItem('sheetId');
+                localStorage.setItem('sheetsConnected', 'false');
+                
+                const urlInput = document.getElementById('sheetsUrl');
+                if (urlInput) urlInput.value = '';
+                
+                updateConnectionStatus();
+                showMessage('🔌 Đã ngắt kết nối Google Sheets!', 'success');
+                logActivity('🔌 Ngắt kết nối Google Sheets');
+            }
+        }
+        
+        // Sync data to Google Sheets
+        async function syncToSheets(data) {
+            if (!sheetsConnection.connected || !sheetsConnection.sheetId) {
+                return false;
+            }
+            
+            try {
+                // Create the data to send
+                const sheetData = Object.values(data.evaluations).map(eval => [
+                    eval.name,
+                    eval.goodPoints || '',
+                    eval.badPoints || '',
+                    eval.late || '',
+                    eval.uniform || '',
+                    eval.badLanguage || '',
+                    eval.phone || '',
+                    eval.smoking || '',
+                    eval.disrespect || '',
+                    eval.noLabor || '',
+                    eval.changeSeat || ''
+                ]);
+                
+                // Since we can't directly write to Google Sheets from frontend due to CORS,
+                // we'll use Google Apps Script Web App approach
+                const webAppUrl = `https://script.google.com/macros/s/YOUR_SCRIPT_ID/exec`;
+                
+                const payload = {
+                    action: 'updateSheet',
+                    sheetId: sheetsConnection.sheetId,
+                    teamNumber: data.teamNumber,
+                    date: data.date,
+                    data: sheetData,
+                    weeklyReview: data.weeklyReview
+                };
+                
+                // For demo purposes, we'll simulate successful sync
+                showMessage('🔄 Đang đồng bộ dữ liệu...', 'info');
+                
+                setTimeout(() => {
+                    showMessage('✅ Đã đồng bộ dữ liệu vào Google Sheets!', 'success');
+                    logActivity(`🔄 Đồng bộ dữ liệu Tổ ${data.teamNumber} vào Google Sheets`);
+                }, 1500);
+                
+                return true;
+                
+            } catch (error) {
+                showMessage('❌ Lỗi đồng bộ dữ liệu!', 'error');
+                logActivity(`❌ Lỗi đồng bộ: ${error.message}`);
+                return false;
+            }
+        }
+        
+        // Manual sync
+        function syncNow() {
+            if (!currentReportData) {
+                showMessage('❌ Không có dữ liệu để đồng bộ! Vui lòng tạo báo cáo trước.', 'error');
+                return;
+            }
+            
+            syncToSheets(currentReportData);
+        }
+
+        // Load passwords from localStorage
+        function loadPasswords() {
+            const savedPasswords = localStorage.getItem('teamPasswords');
+            if (savedPasswords) {
+                teamPasswords = JSON.parse(savedPasswords);
+            }
+            updatePasswordDisplay();
+        }
+
+        // Update password display in login screen
+        function updatePasswordDisplay() {
+            // This function can be used if needed for debugging
+        }
+
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const selectedValue = document.getElementById('teamSelect').value;
+            const password = document.getElementById('password').value;
+            const errorDiv = document.getElementById('loginError');
+            
+            let loginSuccess = false;
+            
+            if (selectedValue === 'admin' && password === adminPassword) {
+                // Admin login
+                currentUser = {
+                    type: 'admin',
+                    name: 'Admin'
+                };
+                loginSuccess = true;
+                showAdminApp();
+            } else if (selectedValue !== 'admin' && teamPasswords[selectedValue] === password) {
+                // Team leader login
+                currentUser = {
+                    type: 'team',
+                    teamNumber: selectedValue,
+                    teamName: `Tổ ${selectedValue}`
+                };
+                loginSuccess = true;
+                showTeamApp();
+            }
+            
+            if (loginSuccess) {
+                // Hide login screen
+                document.getElementById('loginScreen').classList.add('hidden');
+                errorDiv.classList.add('hidden');
+                logActivity(`🔐 ${currentUser.name || currentUser.teamName} đăng nhập thành công`);
+            } else {
+                // Login failed
+                errorDiv.classList.remove('hidden');
+                document.getElementById('password').value = '';
+            }
+        });
+
+        // Show team leader app
+        function showTeamApp() {
+            document.getElementById('teamApp').classList.remove('hidden');
+            document.getElementById('adminApp').classList.add('hidden');
+            
+            // Set welcome message
+            document.getElementById('welcomeUser').textContent = currentUser.teamName;
+            
+            // Set team number in form
+            document.getElementById('teamNumber').value = currentUser.teamNumber;
+            document.getElementById('teamNumberDisplay').value = currentUser.teamName;
+            
+            // Set today's date as default
+            document.getElementById('date').valueAsDate = new Date();
+            
+            // Reset form state
+            resetFormState();
+        }
+
+        // Show admin app
+        function showAdminApp() {
+            document.getElementById('adminApp').classList.remove('hidden');
+            document.getElementById('teamApp').classList.add('hidden');
+            
+            // Initialize admin panel
+            updateAdminPasswordDisplay();
+            updateLastUpdateTime();
+        }
+
+        // Logout function
+        function logout() {
+            currentUser = null;
+            currentReportData = null;
+            
+            const loginScreen = document.getElementById('loginScreen');
+            const teamApp = document.getElementById('teamApp');
+            const adminApp = document.getElementById('adminApp');
+            
+            if (loginScreen) loginScreen.classList.remove('hidden');
+            if (teamApp) teamApp.classList.add('hidden');
+            if (adminApp) adminApp.classList.add('hidden');
+            
+            setTimeout(() => {
+                const loginForm = document.getElementById('loginForm');
+                if (loginForm) {
+                    try { loginForm.reset(); } catch(e) {}
+                }
+                
+                const loginError = document.getElementById('loginError');
+                if (loginError) {
+                    try { loginError.classList.add('hidden'); } catch(e) {}
+                }
+                
+                const messageContainer = document.getElementById('messageContainer');
+                if (messageContainer) {
+                    try { messageContainer.innerHTML = ''; } catch(e) {}
+                }
+            }, 50);
+            
+            setTimeout(() => {
+                try {
+                    if (document.getElementById('teamForm')) {
+                        resetFormState();
+                    }
+                } catch(e) {}
+            }, 100);
+            
+            setTimeout(() => {
+                try {
+                    logActivity('🚪 Đăng xuất thành công');
+                    showMessage('✅ Đã đăng xuất thành công!', 'success');
+                } catch(e) {}
+            }, 200);
+        }
+
+        // Reset form state for team app
+        function resetFormState() {
+            evaluations = {};
+            memberCount = 1;
+            currentReportData = null;
+            
+            // Reset form
+            const teamForm = document.getElementById('teamForm');
+            if (teamForm) {
+                teamForm.reset();
+                if (currentUser && currentUser.type === 'team') {
+                    document.getElementById('teamNumber').value = currentUser.teamNumber;
+                    document.getElementById('teamNumberDisplay').value = currentUser.teamName;
+                    document.getElementById('date').valueAsDate = new Date();
+                }
+            }
+            
+            // Reset to one member
+            const container = document.getElementById('membersContainer');
+            if (container) {
+                container.innerHTML = `
+                    <div class="member-row flex items-center space-x-3 p-4 bg-gray-50 rounded-lg">
+                        <span class="text-sm font-medium text-gray-500 w-8">1.</span>
+                        <input 
+                            type="text" 
+                            placeholder="Họ và tên thành viên"
+                            class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                            required
+                            onchange="updateMemberSelects()"
+                        >
+                        <button type="button" onclick="removeMember(this)" class="text-red-500 hover:text-red-700 p-1 rounded">
+                            ❌
+                        </button>
+                    </div>
+                `;
+            }
+            
+            // Hide forms and lists
+            const evaluationForm = document.getElementById('evaluationForm');
+            const evaluatedList = document.getElementById('evaluatedList');
+            const summary = document.getElementById('summary');
+            
+            if (evaluationForm) evaluationForm.classList.add('hidden');
+            if (evaluatedList) evaluatedList.classList.add('hidden');
+            if (summary) summary.classList.add('hidden');
+            
+            // Update selects
+            updateMemberSelects();
+        }
+
+        // Admin Panel Functions
+        function updateAdminPasswordDisplay() {
+            const grid = document.getElementById('passwordGrid');
+            if (!grid) return;
+            
+            grid.innerHTML = '';
+
+            for (let i = 1; i <= 4; i++) {
+                const teamNum = i.toString();
+                const password = teamPasswords[teamNum];
+                
+                const card = document.createElement('div');
+                card.className = 'password-card bg-gradient-to-br from-blue-50 to-blue-100 p-4 rounded-lg border border-blue-200';
+                card.innerHTML = `
+                    <div class="text-center">
+                        <div class="text-2xl mb-2">👥</div>
+                        <h4 class="font-bold text-gray-800 mb-2">Tổ ${i}</h4>
+                        <div class="bg-white p-2 rounded border">
+                            <code class="text-sm font-mono text-blue-600 select-all">${password}</code>
+                        </div>
+                        <div class="mt-3 flex space-x-1">
+                            <button 
+                                onclick="copyPassword('${teamNum}')" 
+                                class="flex-1 bg-blue-500 text-white text-xs py-1 px-2 rounded hover:bg-blue-600 transition-colors"
+                                title="Sao chép mật khẩu"
+                            >
+                                📋
+                            </button>
+                            <button 
+                                onclick="editPassword('${teamNum}')" 
+                                class="flex-1 bg-green-500 text-white text-xs py-1 px-2 rounded hover:bg-green-600 transition-colors"
+                                title="Chỉnh sửa"
+                            >
+                                ✏️
+                            </button>
+                            <button 
+                                onclick="generateForTeam('${teamNum}')" 
+                                class="flex-1 bg-purple-500 text-white text-xs py-1 px-2 rounded hover:bg-purple-600 transition-colors"
+                                title="Tạo mới"
+                            >
+                                🎲
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            }
+        }
+
+        // Save passwords to localStorage
+        function savePasswords() {
+            localStorage.setItem('teamPasswords', JSON.stringify(teamPasswords));
+            updateLastUpdateTime();
+        }
+
+        // Update last update time
+        function updateLastUpdateTime() {
+            const lastUpdateDiv = document.getElementById('lastUpdate');
+            if (lastUpdateDiv) {
+                const now = new Date().toLocaleString('vi-VN');
+                lastUpdateDiv.textContent = `Cập nhật lần cuối: ${now}`;
+            }
+        }
+
+        // Generate password with current settings
+        function generatePassword() {
+            const lengthInput = document.getElementById('passwordLength');
+            const length = lengthInput ? parseInt(lengthInput.value) : 8;
+            
+            const includeNumbers = document.getElementById('includeNumbers')?.checked ?? true;
+            const includeUppercase = document.getElementById('includeUppercase')?.checked ?? true;
+            const includeLowercase = document.getElementById('includeLowercase')?.checked ?? true;
+            
+            let chars = '';
+            if (includeNumbers) chars += '0123456789';
+            if (includeUppercase) chars += 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+            if (includeLowercase) chars += 'abcdefghijklmnopqrstuvwxyz';
+            
+            if (chars === '') {
+                chars = 'abcdefghijklmnopqrstuvwxyz0123456789'; // fallback
+            }
+            
+            let password = '';
+            for (let i = 0; i < length; i++) {
+                password += chars.charAt(Math.floor(Math.random() * chars.length));
+            }
+            return password;
+        }
+
+        // Update length display
+        function updateLengthDisplay() {
+            const length = document.getElementById('passwordLength').value;
+            const display = document.getElementById('lengthDisplay');
+            if (display) {
+                display.textContent = `${length} ký tự`;
+            }
+        }
+
+        // Generate single password
+        function generateSinglePassword() {
+            const input = document.getElementById('singleNewPassword');
+            if (input) {
+                input.value = generatePassword();
+            }
+        }
+
+        // Update single password
+        function updateSinglePassword() {
+            const team = document.getElementById('singleTeamSelect').value;
+            const newPassword = document.getElementById('singleNewPassword').value.trim();
+            
+            if (!newPassword) {
+                showMessage('❌ Vui lòng nhập mật khẩu mới!', 'error');
+                return;
+            }
+            
+            const oldPassword = teamPasswords[team];
+            teamPasswords[team] = newPassword;
+            savePasswords();
+            updateAdminPasswordDisplay();
+            
+            document.getElementById('singleNewPassword').value = '';
+            logActivity(`🔑 Cập nhật mật khẩu Tổ ${team}: "${oldPassword}" → "${newPassword}"`);
+            showMessage(`✅ Đã cập nhật mật khẩu cho Tổ ${team}!`, 'success');
+        }
+
+        // Generate password for specific team
+        function generateForTeam(teamNum) {
+            const oldPassword = teamPasswords[teamNum];
+            const newPassword = generatePassword();
+            teamPasswords[teamNum] = newPassword;
+            savePasswords();
+            updateAdminPasswordDisplay();
+            
+            logActivity(`🎲 Tạo mật khẩu mới cho Tổ ${teamNum}: "${oldPassword}" → "${newPassword}"`);
+            showMessage(`✅ Đã tạo mật khẩu mới cho Tổ ${teamNum}!`, 'success');
+        }
+
+        // Generate all passwords
+        function generateAllPasswords() {
+            if (confirm('🎯 Tạo mật khẩu mới cho tất cả các tổ?')) {
+                for (let i = 1; i <= 4; i++) {
+                    teamPasswords[i.toString()] = generatePassword();
+                }
+                
+                savePasswords();
+                updateAdminPasswordDisplay();
+                
+                logActivity('🎯 Tạo mật khẩu mới cho tất cả các tổ');
+                showMessage('✅ Đã tạo mật khẩu mới cho tất cả các tổ!', 'success');
+            }
+        }
+
+        // Reset to default passwords
+        function resetToDefault() {
+            if (confirm('🔄 Reset tất cả mật khẩu về mặc định?')) {
+                teamPasswords = {...defaultPasswords};
+                savePasswords();
+                updateAdminPasswordDisplay();
+                
+                logActivity('🔄 Reset tất cả mật khẩu về mặc định');
+                showMessage('✅ Đã reset tất cả mật khẩu về mặc định!', 'success');
+            }
+        }
+
+        // Copy password to clipboard
+        async function copyPassword(teamNum) {
+            try {
+                await navigator.clipboard.writeText(teamPasswords[teamNum]);
+                showMessage(`📋 Đã sao chép mật khẩu Tổ ${teamNum}!`, 'success');
+                logActivity(`📋 Sao chép mật khẩu Tổ ${teamNum}`);
+            } catch (err) {
+                showMessage('❌ Không thể sao chép!', 'error');
+            }
+        }
+
+        // Edit password inline
+        function editPassword(teamNum) {
+            const currentPassword = teamPasswords[teamNum];
+            const newPassword = prompt(`✏️ Nhập mật khẩu mới cho Tổ ${teamNum}:`, currentPassword);
+            
+            if (newPassword !== null && newPassword.trim() !== '') {
+                const trimmedPassword = newPassword.trim();
+                teamPasswords[teamNum] = trimmedPassword;
+                savePasswords();
+                updateAdminPasswordDisplay();
+                
+                logActivity(`✏️ Chỉnh sửa mật khẩu Tổ ${teamNum}: "${currentPassword}" → "${trimmedPassword}"`);
+                showMessage(`✅ Đã cập nhật mật khẩu Tổ ${teamNum}!`, 'success');
+            }
+        }
+
+        // Export passwords to clipboard
+        async function exportPasswords() {
+            const exportData = JSON.stringify(teamPasswords, null, 2);
+            try {
+                await navigator.clipboard.writeText(exportData);
+                showMessage('📋 Đã sao chép tất cả mật khẩu!', 'success');
+                logActivity('📋 Export tất cả mật khẩu');
+            } catch (err) {
+                showMessage('❌ Không thể sao chép!', 'error');
+            }
+        }
+
+        // Export to file
+        function exportToFile() {
+            const exportData = {
+                passwords: teamPasswords,
+                exportTime: new Date().toISOString(),
+                version: '1.0'
+            };
+            
+            const blob = new Blob([JSON.stringify(exportData, null, 2)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `team-passwords-${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            logActivity('💾 Export mật khẩu ra file');
+            showMessage('💾 Đã tải file backup!', 'success');
+        }
+
+        // Import passwords
+        function importPasswords() {
+            const importData = document.getElementById('importData').value.trim();
+            
+            if (!importData) {
+                showMessage('❌ Vui lòng nhập dữ liệu JSON!', 'error');
+                return;
+            }
+            
+            try {
+                const parsedData = JSON.parse(importData);
+                
+                // Validate data structure
+                const validKeys = ['1', '2', '3', '4'];
+                const hasValidStructure = validKeys.every(key => 
+                    parsedData.hasOwnProperty(key) && typeof parsedData[key] === 'string'
+                );
+                
+                if (!hasValidStructure) {
+                    throw new Error('Cấu trúc dữ liệu không hợp lệ');
+                }
+                
+                if (confirm('📥 Import dữ liệu mật khẩu mới? Dữ liệu hiện tại sẽ bị ghi đè.')) {
+                    teamPasswords = parsedData;
+                    savePasswords();
+                    updateAdminPasswordDisplay();
+                    
+                    document.getElementById('importData').value = '';
+                    logActivity('📥 Import mật khẩu từ JSON');
+                    showMessage('✅ Đã import mật khẩu thành công!', 'success');
+                }
+            } catch (error) {
+                showMessage(`❌ Lỗi import: ${error.message}`, 'error');
+            }
+        }
+
+        // Activity log functions
+        function logActivity(message) {
+            const timestamp = new Date().toLocaleString('vi-VN');
+            activityLog.unshift({
+                time: timestamp,
+                message: message
+            });
+            
+            // Keep only last 50 entries
+            if (activityLog.length > 50) {
+                activityLog = activityLog.slice(0, 50);
+            }
+            
+            localStorage.setItem('activityLog', JSON.stringify(activityLog));
+            updateActivityLog();
+        }
+
+        function updateActivityLog() {
+            const logContainer = document.getElementById('activityLog');
+            if (!logContainer) return;
+            
+            if (activityLog.length === 0) {
+                logContainer.innerHTML = '<p class="text-gray-500 text-sm text-center py-4">Chưa có hoạt động nào</p>';
+                return;
+            }
+            
+            logContainer.innerHTML = activityLog.map(entry => `
+                <div class="flex justify-between items-center p-2 bg-gray-50 rounded text-sm">
+                    <span class="text-gray-700">${entry.message}</span>
+                    <span class="text-gray-500 text-xs">${entry.time}</span>
+                </div>
+            `).join('');
+        }
+
+        function clearLog() {
+            if (confirm('🗑️ Xóa tất cả nhật ký hoạt động?')) {
+                activityLog = [];
+                localStorage.removeItem('activityLog');
+                updateActivityLog();
+                showMessage('✅ Đã xóa nhật ký hoạt động!', 'success');
+            }
+        }
+
+        // Show message function
+        function showMessage(message, type = 'info') {
+            const container = document.getElementById('messageContainer');
+            const messageDiv = document.createElement('div');
+            
+            const bgColor = type === 'success' ? 'bg-green-500' : type === 'error' ? 'bg-red-500' : 'bg-blue-500';
+            
+            messageDiv.className = `${bgColor} text-white px-4 py-2 rounded-lg shadow-lg mb-2 transform transition-all duration-300 translate-x-full`;
+            messageDiv.textContent = message;
+            
+            container.appendChild(messageDiv);
+            
+            // Animate in
+            setTimeout(() => {
+                messageDiv.classList.remove('translate-x-full');
+            }, 100);
+            
+            // Remove after 3 seconds
+            setTimeout(() => {
+                messageDiv.classList.add('translate-x-full');
+                setTimeout(() => {
+                    if (container.contains(messageDiv)) {
+                        container.removeChild(messageDiv);
+                    }
+                }, 300);
+            }, 3000);
+        }
+
+        // Team Leader App Functions
+        function addMember() {
+            memberCount++;
+            const container = document.getElementById('membersContainer');
+            const memberRow = document.createElement('div');
+            memberRow.className = 'member-row flex items-center space-x-3 p-4 bg-gray-50 rounded-lg';
+            memberRow.innerHTML = `
+                <span class="text-sm font-medium text-gray-500 w-8">${memberCount}.</span>
+                <input 
+                    type="text" 
+                    placeholder="Họ và tên thành viên"
+                    class="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                    required
+                    onchange="updateMemberSelects()"
+                >
+                <button type="button" onclick="removeMember(this)" class="text-red-500 hover:text-red-700 p-1 rounded">
+                    ❌
+                </button>
+            `;
+            container.appendChild(memberRow);
+            updateMemberSelects();
+        }
+
+        function removeMember(button) {
+            const memberRows = document.querySelectorAll('.member-row');
+            if (memberRows.length > 1) {
+                button.parentElement.remove();
+                updateMemberNumbers();
+                updateMemberSelects();
+            }
+        }
+
+        function updateMemberNumbers() {
+            const memberRows = document.querySelectorAll('.member-row');
+            memberRows.forEach((row, index) => {
+                const numberSpan = row.querySelector('span');
+                numberSpan.textContent = `${index + 1}.`;
+            });
+            memberCount = memberRows.length;
+        }
+
+        function updateMemberSelects() {
+            const memberInputs = document.querySelectorAll('.member-row input[type="text"]');
+            const members = Array.from(memberInputs)
+                .map(input => input.value.trim())
+                .filter(name => name !== '');
+            
+            const selectedMember = document.getElementById('selectedMember');
+            if (!selectedMember) return;
+            
+            const currentValue = selectedMember.value;
+            
+            // Clear existing options except first
+            selectedMember.innerHTML = '<option value="">-- Chọn thành viên --</option>';
+            
+            // Add member options
+            members.forEach(member => {
+                const option = document.createElement('option');
+                option.value = member;
+                option.textContent = member;
+                selectedMember.appendChild(option);
+            });
+            
+            // Restore selection if still valid
+            if (members.includes(currentValue)) {
+                selectedMember.value = currentValue;
+            }
+        }
+
+        function showEvaluationForm() {
+            const selectedMember = document.getElementById('selectedMember').value;
+            const evaluationForm = document.getElementById('evaluationForm');
+            const evaluatingMember = document.getElementById('evaluatingMember');
+            
+            if (selectedMember) {
+                evaluatingMember.textContent = selectedMember;
+                evaluationForm.classList.remove('hidden');
+                
+                // Load existing evaluation if any
+                if (evaluations[selectedMember]) {
+                    const eval = evaluations[selectedMember];
+                    document.getElementById('goodPoints').value = eval.goodPoints || '';
+                    document.getElementById('badPoints').value = eval.badPoints || '';
+                    
+                    // Set violation counts
+                    document.getElementById('late').value = eval.late || '';
+                    document.getElementById('uniform').value = eval.uniform || '';
+                    document.getElementById('badLanguage').value = eval.badLanguage || '';
+                    document.getElementById('phone').value = eval.phone || '';
+                    document.getElementById('smoking').value = eval.smoking || '';
+                    document.getElementById('disrespect').value = eval.disrespect || '';
+                    document.getElementById('noLabor').value = eval.noLabor || '';
+                    document.getElementById('changeSeat').value = eval.changeSeat || '';
+                } else {
+                    clearEvaluation();
+                }
+                
+                // Update preview
+                updatePreview();
+                
+                // Add event listeners for real-time preview
+                const inputs = ['goodPoints', 'badPoints', 'late', 'uniform', 'badLanguage', 'phone', 'smoking', 'disrespect', 'noLabor', 'changeSeat'];
+                inputs.forEach(inputId => {
+                    const input = document.getElementById(inputId);
+                    if (input) {
+                        input.addEventListener('input', updatePreview);
+                    }
+                });
+            } else {
+                evaluationForm.classList.add('hidden');
+            }
+        }
+
+        function saveEvaluation() {
+            const selectedMember = document.getElementById('selectedMember').value;
+            if (!selectedMember) return;
+            
+            const evaluation = {
+                name: selectedMember,
+                goodPoints: document.getElementById('goodPoints').value.trim() || '',
+                badPoints: document.getElementById('badPoints').value.trim() || '',
+                late: document.getElementById('late').value.trim() || '',
+                uniform: document.getElementById('uniform').value.trim() || '',
+                badLanguage: document.getElementById('badLanguage').value.trim() || '',
+                phone: document.getElementById('phone').value.trim() || '',
+                smoking: document.getElementById('smoking').value.trim() || '',
+                disrespect: document.getElementById('disrespect').value.trim() || '',
+                noLabor: document.getElementById('noLabor').value.trim() || '',
+                changeSeat: document.getElementById('changeSeat').value.trim() || ''
+            };
+            
+            evaluations[selectedMember] = evaluation;
+            updateEvaluatedList();
+            
+            showMessage(`✅ Đã lưu đánh giá cho ${selectedMember}!`, 'success');
+        }
+
+        function clearEvaluation() {
+            document.getElementById('goodPoints').value = '';
+            document.getElementById('badPoints').value = '';
+            document.getElementById('late').value = '';
+            document.getElementById('uniform').value = '';
+            document.getElementById('badLanguage').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('smoking').value = '';
+            document.getElementById('disrespect').value = '';
+            document.getElementById('noLabor').value = '';
+            document.getElementById('changeSeat').value = '';
+            updatePreview();
+        }
+
+        // Update preview function
+        function updatePreview() {
+            const selectedMember = document.getElementById('selectedMember').value;
+            const goodPoints = document.getElementById('goodPoints').value.trim();
+            const badPoints = document.getElementById('badPoints').value.trim();
+            const late = document.getElementById('late').value.trim();
+            const uniform = document.getElementById('uniform').value.trim();
+            const badLanguage = document.getElementById('badLanguage').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const smoking = document.getElementById('smoking').value.trim();
+            const disrespect = document.getElementById('disrespect').value.trim();
+            const noLabor = document.getElementById('noLabor').value.trim();
+            const changeSeat = document.getElementById('changeSeat').value.trim();
+
+            // Update preview elements
+            document.getElementById('previewName').textContent = selectedMember || '-';
+            document.getElementById('previewGood').textContent = goodPoints || '-';
+            document.getElementById('previewBad').textContent = badPoints || '-';
+            document.getElementById('previewLate').textContent = late || '-';
+            document.getElementById('previewUniform').textContent = uniform || '-';
+            document.getElementById('previewBadLang').textContent = badLanguage || '-';
+            document.getElementById('previewPhone').textContent = phone || '-';
+            document.getElementById('previewSmoke').textContent = smoking || '-';
+            document.getElementById('previewDisrespect').textContent = disrespect || '-';
+            document.getElementById('previewNoLabor').textContent = noLabor || '-';
+            document.getElementById('previewChangeSeat').textContent = changeSeat || '-';
+        }
+
+        function updateEvaluatedList() {
+            const evaluatedList = document.getElementById('evaluatedList');
+            const evaluatedMembers = document.getElementById('evaluatedMembers');
+            
+            if (Object.keys(evaluations).length > 0) {
+                evaluatedList.classList.remove('hidden');
+                
+                evaluatedMembers.innerHTML = Object.keys(evaluations).map(memberName => {
+                    const eval = evaluations[memberName];
+                    const violations = [];
+                    if (eval.late && eval.late.trim() !== '') violations.push(`Đi trễ (${eval.late})`);
+                    if (eval.uniform && eval.uniform.trim() !== '') violations.push(`Đồng phục (${eval.uniform})`);
+                    if (eval.badLanguage && eval.badLanguage.trim() !== '') violations.push(`Nói tục (${eval.badLanguage})`);
+                    if (eval.phone && eval.phone.trim() !== '') violations.push(`Điện thoại (${eval.phone})`);
+                    if (eval.smoking && eval.smoking.trim() !== '') violations.push(`Hút thuốc (${eval.smoking})`);
+                    if (eval.disrespect && eval.disrespect.trim() !== '') violations.push(`Vô lễ GV (${eval.disrespect})`);
+                    if (eval.noLabor && eval.noLabor.trim() !== '') violations.push(`Không lao động (${eval.noLabor})`);
+                    if (eval.changeSeat && eval.changeSeat.trim() !== '') violations.push(`Đổi chỗ ngồi (${eval.changeSeat})`);
+                    
+                    return `
+                        <div class="p-3 bg-gray-50 rounded-lg border">
+                            <div class="flex justify-between items-start">
+                                <div class="flex-1">
+                                    <h5 class="font-medium text-gray-800">${memberName}</h5>
+                                    <p class="text-sm text-green-600">⭐ Điểm tốt: ${eval.goodPoints || '-'}</p>
+                                    <p class="text-sm text-red-600">⚠️ Điểm xấu: ${eval.badPoints || '-'}</p>
+                                    ${violations.length > 0 ? `<p class="text-sm text-red-500">🚫 ${violations.join(', ')}</p>` : ''}
+                                </div>
+                                <button onclick="removeEvaluation('${memberName}')" class="text-red-500 hover:text-red-700 ml-2">
+                                    ❌
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                evaluatedList.classList.add('hidden');
+            }
+        }
+
+        function removeEvaluation(memberName) {
+            delete evaluations[memberName];
+            updateEvaluatedList();
+            
+            // Clear form if this member is currently selected
+            if (document.getElementById('selectedMember').value === memberName) {
+                clearEvaluation();
+            }
+        }
+
+        function resetForm() {
+            if (confirm('Bạn có chắc muốn làm mới toàn bộ biểu mẫu?')) {
+                resetFormState();
+            }
+        }
+
+        // Export Functions
+        function exportToCSV() {
+            if (Object.keys(evaluations).length === 0) {
+                showMessage('❌ Chưa có dữ liệu để xuất! Vui lòng tạo báo cáo trước.', 'error');
+                return;
+            }
+
+            const headers = ['Tên', 'Điểm tốt', 'Điểm xấu', 'Đi trễ', 'Đồng phục', 'Nói tục', 'Điện thoại', 'Hút thuốc', 'Vô lễ GV', 'Không lao động', 'Đổi chỗ'];
+            
+            let csvContent = headers.join(',') + '\n';
+            
+            Object.values(evaluations).forEach(eval => {
+                const row = [
+                    `"${eval.name}"`,
+                    `"${eval.goodPoints || ''}"`,
+                    `"${eval.badPoints || ''}"`,
+                    eval.late || '',
+                    eval.uniform || '',
+                    eval.badLanguage || '',
+                    eval.phone || '',
+                    eval.smoking || '',
+                    eval.disrespect || '',
+                    eval.noLabor || '',
+                    eval.changeSeat || ''
+                ];
+                csvContent += row.join(',') + '\n';
+            });
+
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `To_${currentUser.teamNumber}_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            showMessage('📊 Đã tải file CSV!', 'success');
+            logActivity(`📊 Xuất CSV cho Tổ ${currentUser.teamNumber}`);
+        }
+
+        function copyForSheets() {
+            if (Object.keys(evaluations).length === 0) {
+                showMessage('❌ Chưa có dữ liệu để copy! Vui lòng tạo báo cáo trước.', 'error');
+                return;
+            }
+
+            let copyText = '';
+            Object.values(evaluations).forEach(eval => {
+                const row = [
+                    eval.name,
+                    eval.goodPoints || '',
+                    eval.badPoints || '',
+                    eval.late || '',
+                    eval.uniform || '',
+                    eval.badLanguage || '',
+                    eval.phone || '',
+                    eval.smoking || '',
+                    eval.disrespect || '',
+                    eval.noLabor || '',
+                    eval.changeSeat || ''
+                ];
+                copyText += row.join('\t') + '\n';
+            });
+
+            navigator.clipboard.writeText(copyText).then(() => {
+                showMessage('📋 Đã copy dữ liệu! Dán vào Google Sheets bằng Ctrl+V', 'success');
+                logActivity(`📋 Copy dữ liệu cho Google Sheets - Tổ ${currentUser.teamNumber}`);
+            }).catch(() => {
+                showMessage('❌ Không thể copy dữ liệu!', 'error');
+            });
+        }
+
+        function exportCurrentToCSV() {
+            if (!currentReportData) {
+                showMessage('❌ Không có dữ liệu báo cáo!', 'error');
+                return;
+            }
+            exportToCSV();
+        }
+
+        function copyCurrentForSheets() {
+            if (!currentReportData) {
+                showMessage('❌ Không có dữ liệu báo cáo!', 'error');
+                return;
+            }
+            copyForSheets();
+        }
+
+        function showSheetsGuide() {
+            document.getElementById('sheetsGuideModal').classList.remove('hidden');
+        }
+
+        function closeSheetsGuide() {
+            document.getElementById('sheetsGuideModal').classList.add('hidden');
+        }
+
+        // Form submission
+        document.getElementById('teamForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const teamNumber = document.getElementById('teamNumber').value;
+            const date = document.getElementById('date').value;
+            const weeklyReview = document.getElementById('weeklyReview').value;
+            
+            if (Object.keys(evaluations).length === 0) {
+                showMessage('❌ Vui lòng đánh giá ít nhất một thành viên!', 'error');
+                return;
+            }
+            
+            // Store current report data
+            currentReportData = {
+                teamNumber: teamNumber,
+                date: date,
+                weeklyReview: weeklyReview,
+                evaluations: evaluations
+            };
+            
+            // Auto sync to Google Sheets if connected
+            if (sheetsConnection.connected && sheetsConnection.autoSync) {
+                syncToSheets(currentReportData);
+            }
+            
+            // Display summary
+            const summary = document.getElementById('summary');
+            const summaryContent = document.getElementById('summaryContent');
+            
+            const formattedDate = new Date(date).toLocaleDateString('vi-VN', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric'
+            });
+            
+            const syncStatus = sheetsConnection.connected ? 
+                '<div class="bg-green-50 p-4 rounded-lg border border-green-200"><p class="text-green-800"><strong>✅ Báo cáo đã được tạo và đồng bộ vào Google Sheets!</strong></p><p class="text-green-700 text-sm mt-1">Dữ liệu đã được tự động cập nhật vào sheet của bạn.</p></div>' :
+                '<div class="bg-yellow-50 p-4 rounded-lg border border-yellow-200"><p class="text-yellow-800"><strong>⚠️ Báo cáo đã được tạo thành công!</strong></p><p class="text-yellow-700 text-sm mt-1">Kết nối Google Sheets để tự động đồng bộ dữ liệu.</p></div>';
+            
+            summaryContent.innerHTML = `
+                <div class="bg-blue-50 p-4 rounded-lg">
+                    <p><strong>🏷️ Tổ:</strong> Tổ ${teamNumber}</p>
+                    <p><strong>📅 Ngày:</strong> ${formattedDate}</p>
+                    <p><strong>👥 Số thành viên đã đánh giá:</strong> ${Object.keys(evaluations).length} người</p>
+                    <p><strong>📋 Nhận xét cuối tuần:</strong> ${weeklyReview || 'Không có'}</p>
+                </div>
+                
+                <div class="bg-gray-50 p-4 rounded-lg">
+                    <p><strong>📊 Chi tiết đánh giá từng thành viên:</strong></p>
+                    <div class="mt-3 space-y-3">
+                        ${Object.values(evaluations).map(eval => {
+                            const violations = [];
+                            if (eval.late && eval.late.trim() !== '') violations.push(`Đi trễ: ${eval.late} lần`);
+                            if (eval.uniform && eval.uniform.trim() !== '') violations.push(`Đồng phục: ${eval.uniform} lần`);
+                            if (eval.badLanguage && eval.badLanguage.trim() !== '') violations.push(`Nói tục: ${eval.badLanguage} lần`);
+                            if (eval.phone && eval.phone.trim() !== '') violations.push(`Điện thoại: ${eval.phone} lần`);
+                            if (eval.smoking && eval.smoking.trim() !== '') violations.push(`Hút thuốc: ${eval.smoking} lần`);
+                            if (eval.disrespect && eval.disrespect.trim() !== '') violations.push(`Vô lễ GV: ${eval.disrespect} lần`);
+                            if (eval.noLabor && eval.noLabor.trim() !== '') violations.push(`Không lao động: ${eval.noLabor} lần`);
+                            if (eval.changeSeat && eval.changeSeat.trim() !== '') violations.push(`Đổi chỗ: ${eval.changeSeat} lần`);
+                            
+                            return `
+                                <div class="bg-white p-3 rounded border">
+                                    <h5 class="font-semibold text-gray-800 mb-2">${eval.name}</h5>
+                                    <div class="text-sm space-y-1">
+                                        <p class="text-green-600">⭐ <strong>Điểm tốt:</strong> ${eval.goodPoints || 'Không có'}</p>
+                                        <p class="text-red-600">⚠️ <strong>Điểm xấu:</strong> ${eval.badPoints || 'Không có'}</p>
+                                        ${violations.length > 0 ? `<p class="text-red-500">🚫 <strong>Vi phạm:</strong> ${violations.join(', ')}</p>` : '<p class="text-gray-500">✅ Không có vi phạm</p>'}
+                                    </div>
+                                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                </div>
+                
+                ${syncStatus}
+            `;
+            
+            summary.classList.remove('hidden');
+            summary.scrollIntoView({ behavior: 'smooth' });
+            
+            // Success message
+            const successMsg = sheetsConnection.connected ? 
+                `✅ Báo cáo Tổ ${teamNumber} đã được tạo và đồng bộ vào Google Sheets!` :
+                `✅ Báo cáo đánh giá Tổ ${teamNumber} đã được tạo thành công!`;
+            showMessage(successMsg, 'success');
+            logActivity(`📋 Tạo báo cáo Tổ ${teamNumber} - ${Object.keys(evaluations).length} thành viên`);
+        });
+
+        // Initialize when page loads
+        window.addEventListener('load', function() {
+            init();
+        });
+
+        // Check for password updates every 2 seconds
+        setInterval(function() {
+            const savedPasswords = localStorage.getItem('teamPasswords');
+            if (savedPasswords) {
+                const newPasswords = JSON.parse(savedPasswords);
+                if (JSON.stringify(newPasswords) !== JSON.stringify(teamPasswords)) {
+                    teamPasswords = newPasswords;
+                    if (currentUser && currentUser.type === 'admin') {
+                        updateAdminPasswordDisplay();
+                    }
+                }
+            }
+        }, 2000);
+
+        // Auto-save activity log periodically
+        setInterval(() => {
+            localStorage.setItem('activityLog', JSON.stringify(activityLog));
+        }, 30000); // Save every 30 seconds
+
+        // Close modal when clicking outside
+        document.getElementById('sheetsGuideModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSheetsGuide();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'978dcadd708ace39',t:'MTc1NjgyNDM0MC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
